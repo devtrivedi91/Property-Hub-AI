@@ -1,0 +1,44 @@
+/workspace$ git rm --cached .replit
+git commit --amend --no-edit
+git push origin main --force
+rm '.replit'
+[main 33a5586] Fix repository to prevent committing sensitive information
+ Author: Replit Agent <agent@replit.com>
+ Date: Thu Jun 11 07:45:45 2026 +0000
+ 2 files changed, 51 insertions(+), 40 deletions(-)
+ delete mode 100644 .replit
+ create mode 100644 attached_assets/Pasted-eate-mode-100644-lib-db-src-schema-favorites-ts-create-_1781163908134.txt
+Enumerating objects: 239, done.
+Counting objects: 100% (239/239), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (228/228), done.
+Writing objects: 100% (239/239), 194.92 KiB | 10.26 MiB/s, done.
+Total 239 (delta 43), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (43/43), done.
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: 
+remote: - GITHUB PUSH PROTECTION
+remote:   —————————————————————————————————————————
+remote:     Resolve the following violations before pushing again
+remote: 
+remote:     - Push cannot contain secrets
+remote: 
+remote:     
+remote:      (?) Learn how to resolve a blocked push
+remote:      https://docs.github.com/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/working-with-push-protection-from-the-command-line#resolving-a-blocked-push
+remote:     
+remote:     
+remote:       —— Groq API Key ——————————————————————————————————————
+remote:        locations:
+remote:          - commit: 0e009ea64ffd1017b96895321fadde408b0563bb
+remote:            path: .replit:40
+remote:     
+remote:        (?) To push, remove secret from commit(s) or follow this URL to allow the secret.
+remote:        https://github.com/devtrivedi91/Property-Hub-AI/security/secret-scanning/unblock-secret/3EyuoBGjGTtTuYMXuhoitD4M85T
+remote:     
+remote: 
+remote: 
+To https://github.com/devtrivedi91/Property-Hub-AI.git
+ ! [remote rejected] main -> main (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/devtrivedi91/Property-Hub-AI.git'
+~/workspace$ 

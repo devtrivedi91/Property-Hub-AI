@@ -1,0 +1,501 @@
+# Build PropertyHub AI – Enterprise Real Estate Platform with AI Property Consultant
+
+Act as a Senior Software Architect, Senior Full Stack Engineer, Database Architect, AI Engineer, Product Manager, and UI/UX Designer with 15+ years of experience building scalable SaaS platforms.
+
+Build a production-ready enterprise-grade Real Estate Platform called **PropertyHub AI**.
+
+This application should be designed for real-world deployment and support 100,000+ users.
+
+---
+
+## Development Environment
+
+The project will be developed inside Replit.
+
+Requirements:
+
+* Generate code in modular steps
+* Create frontend and backend separately
+* Maintain clean folder structure
+* Use environment variables for all secrets
+* Follow scalable architecture patterns
+* Write production-grade code
+* Include comments only where necessary
+* Use reusable components
+* Follow industry best practices
+
+---
+
+# Technology Stack
+
+## Frontend
+
+* Next.js 15 App Router
+* TypeScript
+* Tailwind CSS
+* ShadCN UI
+* Framer Motion
+* React Query
+* Zustand
+
+## Backend
+
+* Next.js API Routes
+* Node.js
+* TypeScript
+
+## Database
+
+* PostgreSQL
+* Prisma ORM
+* pgvector Extension
+
+## Authentication
+
+* NextAuth
+* JWT
+* Google Login
+* Email Login
+
+## AI Layer
+
+* OpenAI API
+* RAG Architecture
+* N8N AI Workflows
+* pgvector Knowledge Base
+
+## Deployment
+
+* Replit Deployments
+* PostgreSQL Database
+* Object Storage for Images
+
+---
+
+# User Roles
+
+## Buyer
+
+Features:
+
+* Register/Login
+* Search Properties
+* View Property Details
+* Save Favorites
+* Compare Properties
+* Chat with AI Consultant
+* Book Site Visits
+* Contact Agents
+* View Recommendations
+
+---
+
+## Agent
+
+Features:
+
+* Create Listings
+* Edit Listings
+* Upload Images
+* Manage Leads
+* Manage Site Visits
+* Analytics Dashboard
+
+---
+
+## Admin
+
+Features:
+
+* User Management
+* Agent Approval
+* Property Approval
+* Fraud Detection
+* AI Knowledge Management
+* System Analytics
+
+---
+
+# Core Modules
+
+## Property Listing Module
+
+Each property should contain:
+
+* Property ID
+* Title
+* Description
+* Price
+* Property Type
+* BHK
+* Carpet Area
+* Super Built Area
+* Address
+* City
+* State
+* Pincode
+* Latitude
+* Longitude
+* Amenities
+* Property Images
+* Agent Information
+* Status
+* Created Date
+* Updated Date
+
+---
+
+## Smart Search Module
+
+Support both:
+
+### Traditional Filters
+
+* City
+* Budget
+* BHK
+* Property Type
+* Furnished
+* Parking
+* Lift
+* Gym
+* Garden
+* Area Range
+
+### Natural Language Search
+
+Examples:
+
+* Find 2BHK under ₹50 lakh in Ahmedabad
+* Show luxury apartments in SG Highway
+* Show homes near metro stations
+* Best investment properties
+
+AI should convert user prompts into structured filters.
+
+---
+
+## Property Comparison Module
+
+Allow comparison of up to 4 properties.
+
+Compare:
+
+* Price
+* Area
+* Amenities
+* Builder
+* Maintenance
+* Location
+* ROI
+* Rental Yield
+
+Generate comparison tables.
+
+---
+
+## Favorites Module
+
+Allow users to:
+
+* Save Properties
+* Create Collections
+* Receive Price Alerts
+* Track Viewed Properties
+
+---
+
+## Site Visit Module
+
+Allow users to:
+
+* Select Property
+* Select Date
+* Select Time Slot
+* Confirm Visit
+
+Agent receives notification.
+
+---
+
+# AI Property Consultant (Flagship Feature)
+
+The chatbot must act as a professional real estate consultant.
+
+It should provide:
+
+### Property Discovery
+
+Examples:
+
+* Find 2BHK under ₹50 lakh
+* Luxury apartments in Ahmedabad
+* Properties near schools
+
+---
+
+### Area Intelligence
+
+Examples:
+
+* Best areas for families
+* Safest areas
+* Areas with best schools
+* Areas for IT professionals
+
+---
+
+### Investment Advice
+
+Examples:
+
+* Best rental yield
+* Fastest growing areas
+* Long-term investment opportunities
+
+---
+
+### Property Comparison
+
+Examples:
+
+* Compare Property A and Property B
+* Which property has better ROI?
+
+---
+
+### Booking Assistance
+
+Examples:
+
+* Schedule visit tomorrow
+* Show available slots
+* Contact agent
+
+---
+
+# N8N AI Architecture
+
+Use N8N as the AI orchestration platform.
+
+Create workflows for:
+
+## Workflow 1
+
+Natural Language Property Search
+
+Flow:
+
+User Query
+→ OpenAI
+→ Extract Filters
+→ PostgreSQL Query
+→ Return Properties
+
+---
+
+## Workflow 2
+
+Property Recommendation Engine
+
+Flow:
+
+User Preferences
+→ Vector Search
+→ Property Matching
+→ AI Ranking
+→ Recommendations
+
+---
+
+## Workflow 3
+
+Area Intelligence Agent
+
+Flow:
+
+Area Query
+→ Knowledge Base Search
+→ OpenAI Analysis
+→ Response
+
+---
+
+## Workflow 4
+
+Investment Advisor Agent
+
+Flow:
+
+Property Data
+→ ROI Calculation
+→ Rental Yield Analysis
+→ AI Summary
+
+---
+
+## Workflow 5
+
+Site Visit Booking Agent
+
+Flow:
+
+User Request
+→ Calendar Availability
+→ Create Booking
+→ Notify Agent
+
+---
+
+# RAG Architecture
+
+Knowledge Sources:
+
+* Properties
+* Area Insights
+* Schools
+* Hospitals
+* Metro Stations
+* FAQs
+* Government Housing Information
+
+Store embeddings in PostgreSQL pgvector.
+
+Pipeline:
+
+Document
+→ Chunking
+→ Embedding
+→ pgvector Storage
+→ Retrieval
+→ OpenAI Response
+
+---
+
+# Database Design
+
+Create complete Prisma schema.
+
+Tables:
+
+* Users
+* Agents
+* Properties
+* PropertyImages
+* Amenities
+* Favorites
+* PropertyComparisons
+* SiteVisits
+* Leads
+* Messages
+* ChatSessions
+* AIConversations
+* Embeddings
+* AreaInsights
+* Schools
+* Hospitals
+* MetroStations
+* Notifications
+* AuditLogs
+
+Requirements:
+
+* Proper Relationships
+* Indexing
+* Pagination Support
+* Soft Delete
+* Audit Fields
+
+---
+
+# Analytics Dashboard
+
+## Admin Dashboard
+
+* Total Users
+* Total Properties
+* Active Agents
+* AI Usage
+* Bookings
+* Revenue Metrics
+
+---
+
+## Agent Dashboard
+
+* Total Listings
+* Leads
+* Visits
+* Conversion Rate
+* Monthly Performance
+
+---
+
+# Security
+
+Implement:
+
+* JWT Authentication
+* RBAC
+* Input Validation
+* Rate Limiting
+* XSS Protection
+* CSRF Protection
+* Secure File Upload
+* SQL Injection Prevention
+
+---
+
+# UI/UX Design
+
+Design Style:
+
+* Premium
+* Modern
+* Luxury Real Estate Feel
+* Mobile First
+* Responsive
+
+Pages:
+
+* Home
+* Search
+* Property Details
+* Compare
+* Favorites
+* AI Assistant
+* Dashboard
+* Agent Profile
+* Login
+* Register
+
+Use:
+
+* Framer Motion Animations
+* Skeleton Loaders
+* Dark Mode
+* Accessibility Compliance
+
+---
+
+# Deliverables
+
+Generate in order:
+
+1. Complete System Architecture
+2. Folder Structure
+3. Database ER Diagram
+4. Prisma Schema
+5. API Architecture
+6. Authentication Flow
+7. Frontend Architecture
+8. Backend Architecture
+9. N8N Workflow Architecture
+10. AI RAG Architecture
+11. UI Wireframes
+12. API Endpoints
+13. Database Migration Scripts
+14. Production Deployment Guide
+15. Production-Ready Source Code
+
+Generate each section step-by-step and wait for confirmation before moving to the next section.

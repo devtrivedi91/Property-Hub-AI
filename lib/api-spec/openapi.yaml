@@ -1,0 +1,814 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: PropertyHub AI API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: properties
+    description: Property listings
+  - name: users
+    description: User auth and profile
+  - name: favorites
+    description: Saved properties
+  - name: siteVisits
+    description: Site visit bookings
+  - name: comparisons
+    description: Property comparisons
+  - name: ai
+    description: AI consultant chat
+  - name: analytics
+    description: Dashboard analytics
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Properties ────────────────────────────────────────────────────────────
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List/search properties
+      parameters:
+        - name: city
+          in: query
+          schema: { type: string }
+        - name: propertyType
+          in: query
+          schema: { type: string }
+        - name: minPrice
+          in: query
+          schema: { type: integer }
+        - name: maxPrice
+          in: query
+          schema: { type: integer }
+        - name: bhk
+          in: query
+          schema: { type: integer }
+        - name: furnished
+          in: query
+          schema: { type: string }
+        - name: query
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a property listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/featured:
+    get:
+      operationId: getFeaturedProperties
+      tags: [properties]
+      summary: Get featured/premium property listings
+      responses:
+        "200":
+          description: Featured properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+
+  /properties/stats:
+    get:
+      operationId: getPropertyStats
+      tags: [properties]
+      summary: Aggregate stats — city distribution, avg price, type breakdown
+      responses:
+        "200":
+          description: Property stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyStats"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a single property by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyPatch"
+      responses:
+        "200":
+          description: Updated property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Users / Auth ───────────────────────────────────────────────────────────
+  /users/register:
+    post:
+      operationId: registerUser
+      tags: [users]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /users/login:
+    post:
+      operationId: loginUser
+      tags: [users]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserLoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateCurrentUser
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPatch"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: Admin — list all users
+      parameters:
+        - name: role
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  # ─── Favorites ──────────────────────────────────────────────────────────────
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: Get current user's saved properties
+      responses:
+        "200":
+          description: Favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Favorite"
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Save a property to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favorite"
+
+  /favorites/{id}:
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove a saved property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  # ─── Site Visits ────────────────────────────────────────────────────────────
+  /site-visits:
+    get:
+      operationId: listSiteVisits
+      tags: [siteVisits]
+      summary: List site visits for current user (or all, for agent/admin)
+      responses:
+        "200":
+          description: Site visits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SiteVisit"
+    post:
+      operationId: bookSiteVisit
+      tags: [siteVisits]
+      summary: Book a site visit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteVisitInput"
+      responses:
+        "201":
+          description: Booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteVisit"
+
+  /site-visits/{id}:
+    patch:
+      operationId: updateSiteVisit
+      tags: [siteVisits]
+      summary: Update visit status (confirm/cancel)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteVisitPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteVisit"
+    delete:
+      operationId: cancelSiteVisit
+      tags: [siteVisits]
+      summary: Cancel a site visit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Cancelled
+
+  # ─── Comparisons ────────────────────────────────────────────────────────────
+  /comparisons:
+    get:
+      operationId: listComparisons
+      tags: [comparisons]
+      summary: Get current comparison list
+      responses:
+        "200":
+          description: Comparison list (up to 4 properties)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comparison"
+    post:
+      operationId: addComparison
+      tags: [comparisons]
+      summary: Add a property to comparison
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComparisonInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comparison"
+
+  /comparisons/{id}:
+    delete:
+      operationId: removeComparison
+      tags: [comparisons]
+      summary: Remove a property from comparison
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  # ─── AI Consultant ──────────────────────────────────────────────────────────
+  /ai/chat:
+    post:
+      operationId: sendAiMessage
+      tags: [ai]
+      summary: Send a message to the AI property consultant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiChatResponse"
+
+  /ai/chat/history:
+    get:
+      operationId: getAiChatHistory
+      tags: [ai]
+      summary: Get chat history for current session
+      parameters:
+        - name: sessionId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  # ─── Analytics ──────────────────────────────────────────────────────────────
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Admin dashboard — total users, properties, visits, AI usage
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/agent:
+    get:
+      operationId: getAgentStats
+      tags: [analytics]
+      summary: Agent dashboard — listings, leads, visits, conversion
+      responses:
+        "200":
+          description: Agent stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    # ─── Property ──────────────────────────────────────────────────────────────
+    Property:
+      type: object
+      required: [id, title, price, propertyType, city, state, status, createdAt]
+      properties:
+        id:               { type: integer }
+        title:            { type: string }
+        description:      { type: ["string", "null"] }
+        price:            { type: integer }
+        propertyType:     { type: string }
+        bhk:              { type: ["integer", "null"] }
+        carpetArea:       { type: ["integer", "null"] }
+        superBuiltArea:   { type: ["integer", "null"] }
+        address:          { type: ["string", "null"] }
+        city:             { type: string }
+        state:            { type: string }
+        pincode:          { type: ["string", "null"] }
+        latitude:         { type: ["number", "null"] }
+        longitude:        { type: ["number", "null"] }
+        amenities:
+          type: array
+          items: { type: string }
+        images:
+          type: array
+          items: { type: string }
+        agentId:          { type: ["integer", "null"] }
+        agentName:        { type: ["string", "null"] }
+        agentPhone:       { type: ["string", "null"] }
+        furnished:        { type: ["string", "null"] }
+        parking:          { type: ["boolean", "null"] }
+        isFeatured:       { type: boolean }
+        status:           { type: string }
+        createdAt:        { type: string }
+        updatedAt:        { type: string }
+
+    PropertyInput:
+      type: object
+      required: [title, price, propertyType, city, state]
+      properties:
+        title:          { type: string, minLength: 1 }
+        description:    { type: string }
+        price:          { type: integer }
+        propertyType:   { type: string }
+        bhk:            { type: integer }
+        carpetArea:     { type: integer }
+        superBuiltArea: { type: integer }
+        address:        { type: string }
+        city:           { type: string }
+        state:          { type: string }
+        pincode:        { type: string }
+        latitude:       { type: number }
+        longitude:      { type: number }
+        amenities:
+          type: array
+          items: { type: string }
+        images:
+          type: array
+          items: { type: string }
+        furnished:      { type: string }
+        parking:        { type: boolean }
+        isFeatured:     { type: boolean }
+
+    PropertyPatch:
+      type: object
+      properties:
+        title:          { type: string }
+        description:    { type: string }
+        price:          { type: integer }
+        propertyType:   { type: string }
+        bhk:            { type: integer }
+        carpetArea:     { type: integer }
+        superBuiltArea: { type: integer }
+        address:        { type: string }
+        city:           { type: string }
+        state:          { type: string }
+        pincode:        { type: string }
+        amenities:
+          type: array
+          items: { type: string }
+        images:
+          type: array
+          items: { type: string }
+        furnished:      { type: string }
+        parking:        { type: boolean }
+        isFeatured:     { type: boolean }
+        status:         { type: string }
+
+    PropertyStats:
+      type: object
+      required: [totalProperties, avgPrice, totalCities, byType, byCity]
+      properties:
+        totalProperties: { type: integer }
+        avgPrice:        { type: integer }
+        totalCities:     { type: integer }
+        byType:
+          type: array
+          items:
+            type: object
+            required: [type, count]
+            properties:
+              type:  { type: string }
+              count: { type: integer }
+        byCity:
+          type: array
+          items:
+            type: object
+            required: [city, count]
+            properties:
+              city:  { type: string }
+              count: { type: integer }
+
+    # ─── User / Auth ───────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, email, role, createdAt]
+      properties:
+        id:         { type: integer }
+        email:      { type: string }
+        name:       { type: ["string", "null"] }
+        phone:      { type: ["string", "null"] }
+        role:       { type: string }
+        avatar:     { type: ["string", "null"] }
+        isVerified: { type: boolean }
+        createdAt:  { type: string }
+
+    UserRegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:    { type: string }
+        password: { type: string, minLength: 6 }
+        name:     { type: string }
+        phone:    { type: string }
+        role:     { type: string }
+
+    UserLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:    { type: string }
+        password: { type: string }
+
+    UserPatch:
+      type: object
+      properties:
+        name:   { type: string }
+        phone:  { type: string }
+        avatar: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+
+    # ─── Favorite ──────────────────────────────────────────────────────────────
+    Favorite:
+      type: object
+      required: [id, userId, propertyId, createdAt]
+      properties:
+        id:         { type: integer }
+        userId:     { type: integer }
+        propertyId: { type: integer }
+        property:
+          $ref: "#/components/schemas/Property"
+        createdAt:  { type: string }
+
+    FavoriteInput:
+      type: object
+      required: [propertyId]
+      properties:
+        propertyId: { type: integer }
+
+    # ─── Site Visit ────────────────────────────────────────────────────────────
+    SiteVisit:
+      type: object
+      required: [id, propertyId, userId, visitDate, visitTime, status, createdAt]
+      properties:
+        id:          { type: integer }
+        propertyId:  { type: integer }
+        userId:      { type: integer }
+        agentId:     { type: ["integer", "null"] }
+        visitDate:   { type: string }
+        visitTime:   { type: string }
+        status:      { type: string }
+        notes:       { type: ["string", "null"] }
+        property:
+          $ref: "#/components/schemas/Property"
+        createdAt:   { type: string }
+
+    SiteVisitInput:
+      type: object
+      required: [propertyId, visitDate, visitTime]
+      properties:
+        propertyId: { type: integer }
+        visitDate:  { type: string }
+        visitTime:  { type: string }
+        notes:      { type: string }
+
+    SiteVisitPatch:
+      type: object
+      properties:
+        status:   { type: string }
+        visitDate: { type: string }
+        visitTime: { type: string }
+        notes:    { type: string }
+
+    # ─── Comparison ────────────────────────────────────────────────────────────
+    Comparison:
+      type: object
+      required: [id, sessionId, propertyId, createdAt]
+      properties:
+        id:         { type: integer }
+        sessionId:  { type: string }
+        propertyId: { type: integer }
+        property:
+          $ref: "#/components/schemas/Property"
+        createdAt:  { type: string }
+
+    ComparisonInput:
+      type: object
+      required: [propertyId, sessionId]
+      properties:
+        propertyId: { type: integer }
+        sessionId:  { type: string }
+
+    # ─── AI Chat ───────────────────────────────────────────────────────────────
+    ChatMessage:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id:        { type: integer }
+        sessionId: { type: string }
+        role:      { type: string }
+        content:   { type: string }
+        createdAt: { type: string }
+
+    AiChatInput:
+      type: object
+      required: [message]
+      properties:
+        message:   { type: string }
+        sessionId: { type: string }
+
+    AiChatResponse:
+      type: object
+      required: [message, sessionId]
+      properties:
+        message:    { type: string }
+        sessionId:  { type: string }
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+
+    # ─── Analytics ─────────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalUsers, totalProperties, totalAgents, totalVisits, totalAiMessages, recentActivity]
+      properties:
+        totalUsers:       { type: integer }
+        totalProperties:  { type: integer }
+        totalAgents:      { type: integer }
+        totalVisits:      { type: integer }
+        totalAiMessages:  { type: integer }
+        recentActivity:
+          type: array
+          items:
+            type: object
+            required: [type, description, createdAt]
+            properties:
+              type:        { type: string }
+              description: { type: string }
+              createdAt:   { type: string }
+
+    AgentStats:
+      type: object
+      required: [totalListings, activeListings, totalLeads, pendingVisits, confirmedVisits]
+      properties:
+        totalListings:    { type: integer }
+        activeListings:   { type: integer }
+        totalLeads:       { type: integer }
+        pendingVisits:    { type: integer }
+        confirmedVisits:  { type: integer }
+        monthlyVisits:
+          type: array
+          items:
+            type: object
+            required: [month, count]
+            properties:
+              month: { type: string }
+              count: { type: integer }
